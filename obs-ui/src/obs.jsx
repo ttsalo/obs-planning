@@ -206,20 +206,17 @@ function CalcRenderTS(stageSize) {
     const ts = new Date(stageSize.get("renderts"));
     const time = stageSize.get("time");
     const date = stageSize.get("date");
+    if (date != null) {
+	// Set the whole date at once: carrying today's 31st into
+	// February would roll the selected night into March.
+	ts.setFullYear(date.year(), date.month(), date.date());
+    }
     if (time != null) {
-	ts.setHours(time.hour());
-	ts.setMinutes(time.minute());
-	ts.setSeconds(time.second());
 	// A selected time has to pin the timestamp exactly, milliseconds
 	// included: the result is part of the React Query keys below, so
 	// the leftover milliseconds of each minute's renderts would refetch
 	// every object position for a moment the user has frozen.
-	ts.setMilliseconds(0);
-    }
-    if (date != null) {
-	ts.setFullYear(date.year());
-	ts.setMonth(date.month());
-	ts.setDate(date.date());
+	ts.setHours(time.hour(), time.minute(), time.second(), 0);
     }
     return ts;
 }
